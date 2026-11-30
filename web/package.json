@@ -1,0 +1,13 @@
+{
+  "name": "partview-web",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=chrome90 --outfile=../app/src/main/assets/viewer/viewer.js"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.10.0",
+    "occt-import-js": "0.0.23"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

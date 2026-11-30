@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>PartView</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+<div id="viewport"></div>
+<div id="markers"></div>
+
+<header id="topbar">
+  <button class="ib" id="btnOpen" title="Open file" aria-label="Open file"></button>
+  <div id="title"><span id="fileName">PartView</span><span id="fileSub"></span></div>
+  <button class="ib" id="btnInfo" title="Model info" aria-label="Model info"></button>
+  <button class="ib" id="btnSettings" title="Settings" aria-label="Settings"></button>
+</header>
+
+<section id="home">
+  <div class="homeInner">
+    <div class="logo"></div>
+    <h1>PartView</h1>
+    <p class="muted">Offline 3D viewer for STEP, STL and other CAD / mesh files</p>
+    <button class="primary" id="homeOpen">Open a file</button>
+    <p class="formats">STEP / STP · STL · IGES / IGS · BREP · OBJ · PLY · 3MF · GLB / GLTF</p>
+    <div id="recentWrap" hidden>
+      <h2>Recent</h2>
+      <ul id="recentList"></ul>
+    </div>
+  </div>
+</section>
+
+<nav id="toolbar" hidden>
+  <button data-act="fit"><i data-ic="fit"></i><span>Fit</span></button>
+  <button data-act="views"><i data-ic="cube"></i><span>Views</span></button>
+  <button data-act="style"><i data-ic="style"></i><span>Style</span></button>
+  <button data-act="section"><i data-ic="section"></i><span>Section</span></button>
+  <button data-act="measure"><i data-ic="ruler"></i><span>Measure</span></button>
+  <button data-act="parts"><i data-ic="tree"></i><span>Parts</span></button>
+  <button data-act="snap"><i data-ic="camera"></i><span>Image</span></button>
+</nav>
+
+<div id="selChip" hidden>
+  <span id="selName"></span>
+  <button data-sel="focus">Focus</button>
+  <button data-sel="isolate">Isolate</button>
+  <button data-sel="hide">Hide</button>
+  <button data-sel="close" class="x">✕</button>
+</div>
+
+<div id="measurePanel" hidden>
+  <div id="measureText">Tap a point on the model</div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="snapVerts" checked> Snap to vertices</label>
+    <button id="measureClear">Clear</button>
+    <button id="measureDone">Done</button>
+  </div>
+</div>
+
+<div id="sheet" hidden>
+  <div class="sheetHead"><span id="sheetTitle"></span><button class="ib" id="sheetClose" aria-label="Close"></button></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div id="loading" hidden>
+  <div class="spinner"></div>
+  <div id="loadingText">Loading…</div>
+</div>
+<div id="toast" hidden></div>
+
+<input type="file" id="fileInput" hidden>
+<script src="viewer.js"></script>
+</body>
+</html>
