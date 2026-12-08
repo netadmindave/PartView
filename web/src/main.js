@@ -6,6 +6,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { readSolidWorks } from './sldworks.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -324,10 +325,11 @@ function extOf(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ''); return m ? 
 function sniff(buf, name) {
   const ext = extOf(name);
   const map = { stp: 'step', step: 'step', p21: 'step', stl: 'stl', igs: 'iges', iges: 'iges', brep: 'brep', brp: 'brep',
-    obj: 'obj', ply: 'ply', '3mf': '3mf', glb: 'glb', gltf: 'gltf' };
+    obj: 'obj', ply: 'ply', '3mf': '3mf', glb: 'glb', gltf: 'gltf', sldprt: 'sldprt', sldasm: 'sldasm', slddrw: 'slddrw' };
   if (map[ext]) return map[ext];
   const head = new TextDecoder('latin1').decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 400)));
   if (head.startsWith('ISO-10303-21')) return 'step';
+  { const u = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)); if ((u[0] === 0xd0 && u[1] === 0xcf && u[2] === 0x11 && u[3] === 0xe0) || (u[4] === 0 && u[5] === 0 && u[6] === 0 && u[7] === 4)) return 'sldprt'; }
   if (head.startsWith('glTF')) return 'glb';
   if (head.startsWith('PK')) return '3mf';
   if (head.startsWith('ply')) return 'ply';
@@ -349,6 +351,17 @@ async function loadBuffer(name, buf, meta = {}) {
   try {
     let built;
     if (['step', 'iges', 'brep'].includes(fmt)) built = await loadCad(fmt, buf);
+    else if (fmt === 'sldprt' || fmt === 'sldasm' || fmt === 'slddrw') {
+      setLoadingText('Decoding SolidWorks display data…');
+      await new Promise((r) => setTimeout(r, 30));
+      const sw = readSolidWorks(buf);
+      if (!sw.bodies.length) {
+        showLoading(false);
+        if (seq === loadSeq) showPreviewOnly(name, sw.preview, fmt === 'slddrw');
+        return;
+      }
+      built = buildSwScene(sw, name);
+    }
     else built = await loadMesh(fmt, buf, name);
     if (seq !== loadSeq) return;
     setModel(built, name, fmt, buf.byteLength);
@@ -453,6 +466,49 @@ function buildCadScene(d) {
   // collapse a pointless single-child root
   return { root: tree.obj, tree, isCad: true, unit: 'mm' };
 }
+
+function buildSwScene(sw, name) {
+  const root = new THREE.Group();
+  root.name = name;
+  const tree = { name, obj: root, children: [] };
+  sw.bodies.forEach((b, i) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(b.position, 3));
+    if (b.normal) g.setAttribute('normal', new THREE.BufferAttribute(b.normal, 3)); else g.computeVertexNormals();
+    g.setIndex(new THREE.BufferAttribute(b.index, 1));
+    const col = b.color ? new THREE.Color(b.color[0], b.color[1], b.color[2]) : new THREE.Color(DEFAULT_COLOR);
+    const mesh = new THREE.Mesh(g, makeMaterial(col));
+    mesh.name = b.name || (sw.bodies.length > 1 ? 'Appearance ' + (i + 1) : 'Body');
+    mesh.userData.swatch = '#' + col.getHexString();
+    if (b.edges.length) { // true face-boundary edges from the file
+      const eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.BufferAttribute(b.edges, 3));
+      const lines = new THREE.LineSegments(eg, edgeMat());
+      lines.userData.helper = true; lines.raycast = () => {}; lines.visible = false;
+      mesh.add(lines);
+      mesh.userData.edges = lines;
+    }
+    root.add(mesh);
+    if (sw.bodies.length > 1) tree.children.push({ name: mesh.name, obj: mesh, children: [] });
+  });
+  return { root, tree, isCad: true, unit: 'mm' };
+}
+
+function showPreviewOnly(name, png, isDrawing) {
+  const el = $('previewOnly');
+  $('previewNote').textContent = isDrawing
+    ? 'SolidWorks drawings are shown as the preview image saved in the file.'
+    : (png ? 'This SolidWorks file has no saved 3D display data (for example a sketch-only part). Showing the preview image stored in the file instead.'
+           : 'This SolidWorks file has no saved 3D display data or preview image.');
+  if (png) {
+    const url = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
+    $('previewImg').src = url;
+    $('previewImg').hidden = false;
+  } else $('previewImg').hidden = true;
+  $('previewName').textContent = name;
+  el.hidden = false;
+}
+$('previewClose').onclick = () => { $('previewOnly').hidden = true; };
 
 function loadMesh(fmt, buf, name) {
   return new Promise((resolve, reject) => {
