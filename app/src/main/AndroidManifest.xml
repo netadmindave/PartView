@@ -46,6 +46,10 @@
                 <data android:mimeType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
                 <data android:mimeType="model/gltf-binary" />
                 <data android:mimeType="model/gltf+json" />
+                <data android:mimeType="application/sldworks" />
+                <data android:mimeType="application/x-sldworks" />
+                <data android:mimeType="application/x-ole-storage" />
+                <data android:mimeType="application/vnd.ms-office" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
@@ -75,6 +79,12 @@
                 <data android:pathPattern=".*\\.3mf" />
                 <data android:pathPattern=".*\\.3MF" />
                 <data android:pathPattern=".*\\.glb" />
+                <data android:pathPattern=".*\\.sldprt" />
+                <data android:pathPattern=".*\\.SLDPRT" />
+                <data android:pathPattern=".*\\.sldasm" />
+                <data android:pathPattern=".*\\.SLDASM" />
+                <data android:pathPattern=".*\\.slddrw" />
+                <data android:pathPattern=".*\\.SLDDRW" />
             </intent-filter>
 
             <!-- Share-to -->
@@ -88,6 +98,8 @@
                 <data android:mimeType="application/STEP" />
                 <data android:mimeType="application/x-step" />
                 <data android:mimeType="application/iges" />
+                <data android:mimeType="application/sldworks" />
+                <data android:mimeType="application/x-sldworks" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>

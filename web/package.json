@@ -7,7 +7,10 @@
   "dependencies": {
     "three": "0.187.0",
     "three-mesh-bvh": "0.10.0",
-    "occt-import-js": "0.0.23"
+    "occt-import-js": "0.0.23",
+    "cfb": "1.2.2"
   },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

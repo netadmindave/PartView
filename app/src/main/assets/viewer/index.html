@@ -23,7 +23,7 @@
     <h1>PartView</h1>
     <p class="muted">Offline 3D viewer for STEP, STL and other CAD / mesh files</p>
     <button class="primary" id="homeOpen">Open a file</button>
-    <p class="formats">STEP / STP · STL · IGES / IGS · BREP · OBJ · PLY · 3MF · GLB / GLTF</p>
+    <p class="formats">STEP / STP · STL · SLDPRT / SLDASM / SLDDRW · IGES / IGS · BREP · OBJ · PLY · 3MF · GLB / GLTF</p>
     <div id="recentWrap" hidden>
       <h2>Recent</h2>
       <ul id="recentList"></ul>
@@ -61,6 +61,14 @@
 <div id="sheet" hidden>
   <div class="sheetHead"><span id="sheetTitle"></span><button class="ib" id="sheetClose" aria-label="Close"></button></div>
   <div id="sheetBody"></div>
+</div>
+
+<div id="previewOnly" hidden>
+  <div class="pvBox">
+    <div class="pvHead"><span id="previewName"></span><button class="ib" id="previewClose" aria-label="Close">✕</button></div>
+    <img id="previewImg" alt="SolidWorks preview">
+    <p class="note" id="previewNote"></p>
+  </div>
 </div>
 
 <div id="loading" hidden>
