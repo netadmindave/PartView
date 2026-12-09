@@ -5,3 +5,7 @@ local.properties
 *.iml
 .idea/
 web/node_modules/
+
+# signing keys live in Actions secrets — never commit them
+*.jks
+*.keystore
